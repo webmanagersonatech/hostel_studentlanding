@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { CalendarDays, CreditCard, House, KeyRound, LogOut, User } from "lucide-react";
+import { CalendarDays, ClipboardCheck, CreditCard, House, KeyRound, LogOut, User } from "lucide-react";
 import { usePortal } from "@/context/PortalContext";
 import { fileUrl } from "@/lib/api";
 import { Avatar, Spinner } from "./ui";
@@ -11,6 +11,7 @@ import { Avatar, Spinner } from "./ui";
 const TABS = [
   { href: "/dashboard", label: "Home", icon: House },
   { href: "/fees", label: "Fees", icon: CreditCard },
+  { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
   { href: "/leaves", label: "Leave", icon: CalendarDays },
   { href: "/profile", label: "Profile", icon: User },
 ];
@@ -83,7 +84,7 @@ export default function PortalShell({ title, subtitle, children }: { title: stri
         aria-label="Main"
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-3xl bg-white p-1.5 shadow-[0_10px_30px_-8px_rgba(16,34,45,0.35)] md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {TABS.map(({ href, label, icon: Icon }) => {
             const active = isActive(path, href);
             return (

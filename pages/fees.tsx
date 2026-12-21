@@ -121,6 +121,13 @@ export default function FeesPage() {
     }
   };
 
+  // A year earlier than the one the student is in now (numeric years only; unknown labels are never flagged).
+  const isPrevious = (y: FeeYear) => {
+    const cur = Number(data?.currentYear);
+    const yr = Number(y.year);
+    return Number.isFinite(cur) && Number.isFinite(yr) && cur > 0 && yr > 0 && yr < cur;
+  };
+
   const hasPending = !!data?.years.some((y) => y.pending.length > 0);
 
   return (
@@ -200,13 +207,13 @@ export default function FeesPage() {
                     <Info label="Mess" value={money(y.messFee)} />
                   </dl>
 
-                  {y.balance > 0 && !y.canPayOnline && (
-                    <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-muted">
-                      Online payment is only for your current year ({yearLabel(data.currentYear)}). Pay this year’s <b className="text-ink">{money(y.balance)}</b> at the hostel office.
+                  {y.balance > 0 && isPrevious(y) && (
+                    <p className="mt-4 rounded-2xl bg-marigold-soft px-4 py-3 text-sm font-medium text-[#8a5a00]">
+                      This is a previous year’s due of <b>{money(y.balance)}</b>. You can pay it online below.
                     </p>
                   )}
 
-                  {y.balance > 0 && y.canPayOnline && data.onlinePaymentEnabled && (
+                  {y.balance > 0 && data.onlinePaymentEnabled && (
                     <div className="mt-4 space-y-3">
                       <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="radiogroup" aria-label="How much to pay">
                         {(["full", "part"] as const).map((m) => {

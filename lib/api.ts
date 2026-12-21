@@ -2,7 +2,7 @@ import axios from "axios";
 import CryptoJS from "crypto-js";
 import { AUTH_EXPIRED_EVENT, clearToken, getToken } from "./auth";
 
-/** Backend (crm_backend) base, e.g. http://localhost:5000/api */
+/** Backend (hostel_backend) base, e.g. http://localhost:5000/api */
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
 /** Same server without /api - used for uploaded files such as the student photo. */
 export const API_ORIGIN = API_BASE.replace(/\/api$/, "");
@@ -83,6 +83,7 @@ export interface Profile {
   hostelName: string;
   hostelType: string;
   allocation: Allocation | null;
+  attendanceQr: string;
 }
 
 export interface FeePayment {
@@ -112,7 +113,7 @@ export interface FeeYear {
   paid: number;
   balance: number;
   status: "paid" | "partial" | "unpaid";
-  /** Online payment is allowed only for the student's current year. */
+  /** Online payment is allowed for every year that has a balance. */
   canPayOnline: boolean;
   payments: FeePayment[];
   pending: { orderId: string; amount: number; createdAt: string }[];
@@ -231,4 +232,11 @@ export async function createLeave(body: { from: string; to: string; reason: stri
 
 export async function cancelLeave(id: string): Promise<void> {
   await api.delete(`/hostel-portal/leaves/${id}`);
+}
+
+export interface AttendanceDay { date: string; sessions: Record<string, string>; present: number; total: number; percent: number; onLeave: boolean }
+export interface MyAttendance { present: number; total: number; percent: number; days: AttendanceDay[] }
+
+export async function getAttendance(): Promise<MyAttendance> {
+  return (await api.get("/hostel-portal/attendance")).data.data;
 }

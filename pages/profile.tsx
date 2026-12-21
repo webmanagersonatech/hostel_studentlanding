@@ -7,6 +7,7 @@ import { Card, Info, outlineBtn, primaryBtn } from "@/components/ui";
 import { usePortal } from "@/context/PortalContext";
 import { errMsg, fileUrl, updateProfile } from "@/lib/api";
 import { fmtDate, levelLabel, yearLabel } from "@/lib/format";
+import AttendanceQr from "@/components/AttendanceQr";
 
 const MAX_PHOTO = 200 * 1024; // the server accepts files up to 200 KB
 export default function ProfilePage() {
@@ -121,6 +122,8 @@ export default function ProfilePage() {
           )}
         </div>
       </Card>
+
+      <AttendanceQr initialQr={profile.attendanceQr} />
 
       <Card title="Hostel & course details">
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
