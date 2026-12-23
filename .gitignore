@@ -1,6 +1,9 @@
 /node_modules
 /.next/
 /out/
+/android
+capacitor.config.ts
+/backup
 /build
 .DS_Store
 *.pem

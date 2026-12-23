@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import { Loader2, Send, X } from "lucide-react";
 import PortalShell from "@/components/PortalShell";
-import { Card, EmptyState, ErrorBox, Field, Spinner, StatusBadge, inputClass, primaryBtn } from "@/components/ui";
+import { Card, ConfirmDialog, EmptyState, ErrorBox, Field, Spinner, StatusBadge, inputClass, primaryBtn } from "@/components/ui";
 import { cancelLeave, createLeave, errMsg, listLeaves, type Leave } from "@/lib/api";
 import { fmtDate, todayStr } from "@/lib/format";
 
@@ -15,6 +15,7 @@ export default function LeavesPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [cancelling, setCancelling] = useState("");
+  const [toCancel, setToCancel] = useState<Leave | null>(null);
 
   const load = useCallback(async () => {
     setLoadError("");
@@ -52,7 +53,7 @@ export default function LeavesPage() {
   };
 
   const cancel = async (l: Leave) => {
-    if (!window.confirm(`Cancel your leave request for ${fmtDate(l.from)} – ${fmtDate(l.to)}?`)) return;
+    setToCancel(null);
     setCancelling(l.id);
     try {
       await cancelLeave(l.id);
@@ -119,6 +120,12 @@ export default function LeavesPage() {
                     <StatusBadge status={l.status} />
                   </div>
                   <p className="break-words text-sm text-muted">{l.reason}</p>
+                  {l.parentStatus !== "not_sent" && (
+                    <p className="text-sm text-muted">
+                      <span className="font-medium">Parent approval:</span>{" "}
+                      {l.parentStatus === "pending" ? "Not yet approved" : l.parentStatus === "approved" ? "Approved" : "Rejected"}
+                    </p>
+                  )}
                   {l.remark && (
                     <p className="text-sm text-muted">
                       <span className="font-medium">Warden’s remark:</span> {l.remark}
@@ -128,7 +135,7 @@ export default function LeavesPage() {
                 </div>
                 {l.status === "pending" && (
                   <button
-                    onClick={() => cancel(l)}
+                    onClick={() => setToCancel(l)}
                     disabled={cancelling === l.id}
                     className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-2xl border border-coral/30 px-3 py-1.5 text-sm font-semibold text-coral transition hover:bg-coral-soft disabled:opacity-60"
                   >
@@ -141,6 +148,17 @@ export default function LeavesPage() {
           </ul>
         )}
       </Card>
+
+      <ConfirmDialog
+        open={!!toCancel}
+        title="Cancel this leave request?"
+        confirmLabel="Cancel leave"
+        cancelLabel="Keep it"
+        onConfirm={() => toCancel && cancel(toCancel)}
+        onClose={() => setToCancel(null)}
+      >
+        {toCancel && `${fmtDate(toCancel.from)} – ${fmtDate(toCancel.to)}`}
+      </ConfirmDialog>
     </PortalShell>
   );
 }

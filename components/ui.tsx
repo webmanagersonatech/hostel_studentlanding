@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Loader2, TriangleAlert } from "lucide-react";
 
 export const inputClass =
   "w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-lagoon focus:outline-none focus:ring-4 focus:ring-lagoon/15 disabled:bg-mist disabled:text-muted";
@@ -140,5 +140,36 @@ export function Avatar({ src, name, size = 40 }: { src?: string; name?: string; 
     <div style={{ ...style, fontSize: size * 0.4 }} className="flex items-center justify-center rounded-full bg-lagoon-soft font-extrabold text-harbor">
       {(name || "S").charAt(0).toUpperCase()}
     </div>
+  );
+}
+
+/** Yes / no popup, used instead of window.confirm. Esc or a tap outside closes it. */
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, onConfirm, onClose }: { open: boolean; title: string; children: ReactNode; confirmLabel: string; cancelLabel: string; onConfirm: () => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (open && !d?.open) d?.showModal();
+    if (!open && d?.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      aria-labelledby="confirm-title"
+      className="animate-sheetUp m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/55"
+    >
+      <div className="p-6 text-center">
+        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-coral-soft text-coral">
+          <TriangleAlert className="h-7 w-7" aria-hidden />
+        </span>
+        <h2 id="confirm-title" className="text-lg font-extrabold">{title}</h2>
+        <div className="mt-2 text-sm text-muted">{children}</div>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" autoFocus onClick={onClose} className={outlineBtn}>{cancelLabel}</button>
+          <button type="button" onClick={onConfirm} className="inline-flex items-center justify-center rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-white transition hover:brightness-90 active:scale-[0.98]">{confirmLabel}</button>
+        </div>
+      </div>
+    </dialog>
   );
 }

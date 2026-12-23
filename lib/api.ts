@@ -148,7 +148,23 @@ export interface Receipt {
   yearTotal: number | null;
 }
 
+export type ParentStatus = "not_sent" | "pending" | "approved" | "rejected";
+
+/** What the parent sees on the approval page. */
+export interface ParentLeave {
+  student: string;
+  regNo: string;
+  from: string;
+  to: string;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  parentStatus: ParentStatus;
+}
+
+export interface ParentLink { id: string }
+
 export interface Leave {
+  parentStatus: ParentStatus;
   id: string;
   from: string;
   to: string;
@@ -197,6 +213,22 @@ export async function changePassword(currentPassword: string, newPassword: strin
   return res.data.token as string;
 }
 
+export async function sendResetOtp(email: string): Promise<void> {
+  await api.post("/hostel-portal/forgot-password/send", { email: email.trim() });
+}
+
+export async function verifyResetOtp(email: string, otp: string): Promise<{ resetToken: string; username: string }> {
+  return (await api.post("/hostel-portal/forgot-password/verify", { email: email.trim(), otp })).data;
+}
+
+export async function resetPassword(resetToken: string, newPassword: string, confirmPassword: string): Promise<void> {
+  await api.post("/hostel-portal/forgot-password/reset", {
+    resetToken,
+    newPassword: encryptPassword(newPassword),
+    confirmPassword: encryptPassword(confirmPassword),
+  });
+}
+
 export async function getFees(): Promise<FeesData> {
   return (await api.get("/hostel-portal/fees")).data.data;
 }
@@ -220,6 +252,14 @@ export async function syncPayment(orderId: string): Promise<FeePayment> {
 
 export async function getReceipt(id: string): Promise<Receipt> {
   return (await api.get(`/hostel-portal/payments/${id}/receipt`)).data.data;
+}
+
+export async function viewParentLeave(link: ParentLink): Promise<ParentLeave> {
+  return (await api.post("/hostel/leaves/parent/view", link)).data;
+}
+
+export async function decideParentLeave(link: ParentLink, status: "approved" | "rejected"): Promise<ParentLeave> {
+  return (await api.post("/hostel/leaves/parent/decision", { ...link, status })).data;
 }
 
 export async function listLeaves(): Promise<Leave[]> {

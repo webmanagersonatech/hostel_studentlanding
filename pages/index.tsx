@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { BedDouble, Eye, EyeOff, Loader2 } from "lucide-react";
 import { usePortal } from "@/context/PortalContext";
@@ -118,7 +119,9 @@ export default function LoginPage() {
               {loading ? "Signing in…" : "Sign in"}
             </button>
 
-            <p className="text-center text-sm text-muted">Lost your password? Ask the hostel office for a new one.</p>
+            <p className="text-center text-sm">
+              <Link href="/forgot-password" className="font-semibold text-lagoon hover:underline">Forgot password?</Link>
+            </p>
           </form>
         </div>
       </div>
